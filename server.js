@@ -28,6 +28,19 @@ Inclua:
 Nunca prometer lucro.
 `;
 
+// Root — API documentation
+app.get("/", (req, res) => {
+  res.json({
+    name: "JARVIN QUANT AI",
+    version: "1.0.0",
+    endpoints: {
+      "GET /": "Esta documentação",
+      "GET /health": "Health check",
+      "POST /analyze": "Analisa mercado (requer { message: string })"
+    }
+  });
+});
+
 // Health check — used by Railway and other uptime monitors
 app.get("/health", (req, res) => {
   console.log("[health] GET /health - ok");
