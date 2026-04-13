@@ -28,23 +28,49 @@ Inclua:
 Nunca prometer lucro.
 `;
 
-app.post("/analyze", (req, res) => {
-  const input = req.body.message;
-
-  // versão simulada (depois colocamos IA real)
-  const response = {
-    signal: "AGUARDAR",
-    confidence: 65,
-    risk: "MÉDIO",
-    trend: "mercado lateral sem força",
-    entry: null,
-    stop: null,
-    takeProfit: null
-  };
-
-  res.json(response);
+// Health check — used by Railway and other uptime monitors
+app.get("/health", (req, res) => {
+  console.log("[health] GET /health - ok");
+  res.json({ status: "ok" });
 });
 
-app.listen(3000, () => {
-  console.log("JARVIN AI rodando");
+app.post("/analyze", (req, res, next) => {
+  console.log("[analyze] POST /analyze - body:", JSON.stringify(req.body));
+
+  if (!req.body.message) {
+    console.warn("[analyze] Requisição rejeitada: campo 'message' ausente");
+    return res.status(400).json({ error: "Campo 'message' é obrigatório." });
+  }
+
+  const input = req.body.message;
+  console.log("[analyze] Processando mensagem:", input);
+
+  try {
+    // versão simulada (depois colocamos IA real)
+    const response = {
+      signal: "AGUARDAR",
+      confidence: 65,
+      risk: "MÉDIO",
+      trend: "mercado lateral sem força",
+      entry: null,
+      stop: null,
+      takeProfit: null
+    };
+
+    console.log("[analyze] Resposta gerada:", JSON.stringify(response));
+    res.json(response);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error("[error] Erro não tratado:", err.message || err);
+  res.status(500).json({ error: "Erro interno do servidor." });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`JARVIN AI rodando na porta ${PORT}`);
 });
